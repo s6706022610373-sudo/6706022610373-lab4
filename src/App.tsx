@@ -1,49 +1,22 @@
-import { useEffect, useState } from "react";
-import type { Equipment } from "./types";
+import { useQuery } from "@tanstack/react-query";
 import { getItems } from "./api";
 import { listAvailable } from "./domain/borrowRules";
 import { EquipmentList } from "./components/EquipmentList";
 
 export default function App() {
-  // เก็บรายการอุปกรณ์
-  const [items, setItems] = useState<Equipment[]>([]);
+  // ดึงข้อมูลจาก Server ด้วย React Query
+  const {
+    data: items,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["items"],
+    queryFn: getItems,
+  });
 
   // สถานะกำลังโหลด
-  const [loading, setLoading] = useState(true);
-
-  // เก็บข้อความผิดพลาด
-  const [error, setError] = useState("");
-
-  // ดึงข้อมูลจาก API เมื่อเปิดหน้าเว็บ
-  useEffect(() => {
-    let cancelled = false;
-
-    getItems()
-      .then((data) => {
-        if (!cancelled) {
-          setItems(data);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : "เกิดข้อผิดพลาด"
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // แสดงสถานะกำลังโหลด
-  if (loading) {
+  if (isLoading) {
     return (
       <main>
         <h1>ระบบยืม-คืนอุปกรณ์</h1>
@@ -52,26 +25,31 @@ export default function App() {
     );
   }
 
-  // แสดงสถานะผิดพลาด
-  if (error) {
+  // สถานะผิดพลาด
+  if (isError) {
     return (
       <main>
         <h1>ระบบยืม-คืนอุปกรณ์</h1>
-        <p role="alert">{error}</p>
+        <p role="alert">
+          {error instanceof Error ? error.message : "เกิดข้อผิดพลาด"}
+        </p>
       </main>
     );
   }
 
-  // แสดงข้อมูลเมื่อโหลดสำเร็จ
+  // แสดงข้อมูลอุปกรณ์
+  const equipment = items ?? [];
+
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
 
       <p>
-        มีอุปกรณ์ {items.length} รายการ · ว่าง {listAvailable(items).length}
+        มีอุปกรณ์ {equipment.length} รายการ · ว่าง{" "}
+        {listAvailable(equipment).length}
       </p>
 
-      <EquipmentList items={items} />
+      <EquipmentList items={equipment} />
     </main>
   );
 }
