@@ -1,10 +1,11 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { getItems } from "./api";
 import { listAvailable } from "./domain/borrowRules";
 import { EquipmentList } from "./components/EquipmentList";
+import { AddForm } from "./components/AddForm";
 
 export default function App() {
-  // ดึงข้อมูลจาก Server ด้วย React Query
   const {
     data: items,
     isLoading,
@@ -15,7 +16,6 @@ export default function App() {
     queryFn: getItems,
   });
 
-  // สถานะกำลังโหลด
   if (isLoading) {
     return (
       <main>
@@ -25,19 +25,19 @@ export default function App() {
     );
   }
 
-  // สถานะผิดพลาด
   if (isError) {
     return (
       <main>
         <h1>ระบบยืม-คืนอุปกรณ์</h1>
         <p role="alert">
-          {error instanceof Error ? error.message : "เกิดข้อผิดพลาด"}
+          {error instanceof Error
+            ? error.message
+            : "เกิดข้อผิดพลาด"}
         </p>
       </main>
     );
   }
 
-  // แสดงข้อมูลอุปกรณ์
   const equipment = items ?? [];
 
   return (
@@ -50,6 +50,8 @@ export default function App() {
       </p>
 
       <EquipmentList items={equipment} />
+
+      <AddForm />
     </main>
   );
 }
